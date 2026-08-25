@@ -30,6 +30,8 @@ a { color: var(--accent); }
 code, .path, .mono {
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: 0.86em;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .site-header {
@@ -83,7 +85,7 @@ h2 { margin-top: 2rem; }
   color: inherit;
 }
 .card h2 { margin: 0 0 0.4rem; font-size: 1.2rem; }
-.card p { margin: 0; color: var(--muted); }
+.card p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
 .card.flows { border-left-color: var(--flow); }
 .card.spis { border-left-color: var(--alt); }
 .card.admin { border-left-color: var(--req); }
@@ -172,7 +174,7 @@ tr:hover td { background: #f8f3e8; }
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 0.8rem;
 }
-.layer { background: #fbf8f1; border: 1px solid var(--line); border-radius: 8px; padding: 0.8rem; }
+.layer { background: #fbf8f1; border: 1px solid var(--line); border-radius: 8px; padding: 0.8rem; overflow-wrap: anywhere; }
 .layer h3 { margin: 0 0 0.4rem; font-size: 1rem; }
 
 footer {
