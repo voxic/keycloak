@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Authentication SPIs</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">Keycloak demo map <small>SPI inventory</small></a>
+    <nav>
+      <a href="index.html">Overview</a>
+      <a href="auth-flows.html">Auth flows</a>
+      <a href="spis.html" aria-current="page">SPIs</a>
+      <a href="admin-ui.html">Admin UI</a>
+      <a href="blast-radius.html">Blast radius</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Authentication-adjacent SPIs</h1>
+    <p class="lede">
+      There is no class named <code>AuthenticationSpi</code>. The authenticator SPI class is
+      <code>AuthenticatorSpi</code> (name <code>authenticator</code>). Factories are loaded from
+      <code>META-INF/services/&lt;factory-interface&gt;</code> after SPIs are listed in
+      <code>server-spi-private/.../META-INF/services/org.keycloak.provider.Spi</code>.
+    </p>
+
+    <h2>Interfaces and registration</h2>
+    <table>
+      <thead>
+        <tr><th>SPI</th><th>Provider</th><th>Factory</th><th>Spi class / name</th><th>META-INF factories</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Authenticator</td>
+          <td class="path">server-spi-private/src/main/java/org/keycloak/authentication/Authenticator.java</td>
+          <td class="path">server-spi-private/src/main/java/org/keycloak/authentication/AuthenticatorFactory.java</td>
+          <td><code>AuthenticatorSpi</code> · <code>authenticator</code><br><span class="path">server-spi-private/src/main/java/org/keycloak/authentication/AuthenticatorSpi.java</span></td>
+          <td class="path">services/src/main/resources/META-INF/services/org.keycloak.authentication.AuthenticatorFactory</td>
+        </tr>
+        <tr>
+          <td>Required Action</td>
+          <td class="path">server-spi-private/src/main/java/org/keycloak/authentication/RequiredActionProvider.java</td>
+          <td class="path">server-spi-private/src/main/java/org/keycloak/authentication/RequiredActionFactory.java</td>
+          <td><code>RequiredActionSpi</code> · <code>required-action</code><br><span class="path">server-spi-private/src/main/java/org/keycloak/authentication/RequiredActionSpi.java</span></td>
+          <td class="path">services/src/main/resources/META-INF/services/org.keycloak.authentication.RequiredActionFactory</td>
+        </tr>
+        <tr>
+          <td>Identity Provider</td>
+          <td class="path">server-spi-private/src/main/java/org/keycloak/broker/provider/IdentityProvider.java</td>
+          <td class="path">server-spi-private/src/main/java/org/keycloak/broker/provider/IdentityProviderFactory.java</td>
+          <td><code>IdentityProviderSpi</code> · <code>identity_provider</code><br><span class="path">server-spi-private/src/main/java/org/keycloak/broker/provider/IdentityProviderSpi.java</span></td>
+          <td class="path">services/src/main/resources/META-INF/services/org.keycloak.broker.provider.IdentityProviderFactory</td>
+        </tr>
+        <tr>
+          <td>FormAction</td>
+          <td class="path">server-spi-private/src/main/java/org/keycloak/authentication/FormAction.java</td>
+          <td class="path">server-spi-private/src/main/java/org/keycloak/authentication/FormActionFactory.java</td>
+          <td><code>FormActionSpi</code> · <code>form-action</code><br><span class="path">server-spi-private/src/main/java/org/keycloak/authentication/FormActionSpi.java</span></td>
+          <td class="path">services/src/main/resources/META-INF/services/org.keycloak.authentication.FormActionFactory</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Authenticator — browser-flow built-ins</h2>
+    <table>
+      <thead>
+        <tr><th>Provider ID</th><th>Factory</th><th>Implementation</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>auth-cookie</code></td><td class="path">services/src/main/java/org/keycloak/authentication/authenticators/browser/CookieAuthenticatorFactory.java</td><td class="path">services/src/main/java/org/keycloak/authentication/authenticators/browser/CookieAuthenticator.java</td></tr>
+        <tr><td><code>auth-spnego</code></td><td class="path">services/src/main/java/org/keycloak/authentication/authenticators/browser/SpnegoAuthenticatorFactory.java</td><td class="path">services/src/main/java/org/keycloak/authentication/authenticators/browser/SpnegoAuthenticator.java</td></tr>
+        <tr><td><code>identity-provider-redirector</code></td><td class="path">services/src/main/java/org/keycloak/authentication/authenticators/browser/IdentityProviderAuthenticatorFactory.java</td><td class="path">services/src/main/java/org/keycloak/authentication/authenticators/browser/IdentityProviderAuthenticator.java</td></tr>
+        <tr><td><code>organization</code></td><td class="path">services/src/main/java/org/keycloak/organization/authentication/authenticators/browser/OrganizationAuthenticatorFactory.java</td><td class="path">services/src/main/java/org/keycloak/organization/authentication/authenticators/browser/OrganizationAuthenticator.java</td></tr>
+        <tr><td><code>auth-username-password-form</code></td><td class="path">services/src/main/java/org/keycloak/authentication/authenticators/browser/UsernamePasswordFormFactory.java</td><td class="path">services/src/main/java/org/keycloak/authentication/authenticators/browser/UsernamePasswordForm.java</td></tr>
+        <tr><td><code>conditional-user-configured</code></td><td class="path">services/src/main/java/org/keycloak/authentication/authenticators/conditional/ConditionalUserConfiguredAuthenticatorFactory.java</td><td class="path">services/src/main/java/org/keycloak/authentication/authenticators/conditional/ConditionalUserConfiguredAuthenticator.java</td></tr>
+        <tr><td><code>conditional-credential</code></td><td class="path">services/src/main/java/org/keycloak/authentication/authenticators/conditional/ConditionalCredentialAuthenticatorFactory.java</td><td class="path">services/src/main/java/org/keycloak/authentication/authenticators/conditional/ConditionalCredentialAuthenticator.java</td></tr>
+        <tr><td><code>auth-otp-form</code></td><td class="path">services/src/main/java/org/keycloak/authentication/authenticators/browser/OTPFormAuthenticatorFactory.java</td><td class="path">services/src/main/java/org/keycloak/authentication/authenticators/browser/OTPFormAuthenticator.java</td></tr>
+        <tr><td><code>webauthn-authenticator</code></td><td class="path">services/src/main/java/org/keycloak/authentication/authenticators/browser/WebAuthnAuthenticatorFactory.java</td><td class="path">services/src/main/java/org/keycloak/authentication/authenticators/browser/WebAuthnAuthenticator.java</td></tr>
+        <tr><td><code>auth-recovery-authn-code-form</code></td><td class="path">services/src/main/java/org/keycloak/authentication/authenticators/browser/RecoveryAuthnCodesFormAuthenticatorFactory.java</td><td class="path">services/src/main/java/org/keycloak/authentication/authenticators/browser/RecoveryAuthnCodesFormAuthenticator.java</td></tr>
+      </tbody>
+    </table>
+    <p class="lede">Full factory list is the META-INF file above (43 entries), including broker, reset-credentials, and direct-grant authenticators not shown here.</p>
+
+    <h2>Required Action — registered factories</h2>
+    <table>
+      <thead>
+        <tr><th>Provider ID</th><th>Implementation</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>UPDATE_PASSWORD</code></td><td class="path">services/src/main/java/org/keycloak/authentication/requiredactions/UpdatePassword.java</td></tr>
+        <tr><td><code>UPDATE_PROFILE</code></td><td class="path">services/src/main/java/org/keycloak/authentication/requiredactions/UpdateProfile.java</td></tr>
+        <tr><td><code>CONFIGURE_TOTP</code></td><td class="path">services/src/main/java/org/keycloak/authentication/requiredactions/UpdateTotp.java</td></tr>
+        <tr><td><code>VERIFY_EMAIL</code></td><td class="path">services/src/main/java/org/keycloak/authentication/requiredactions/VerifyEmail.java</td></tr>
+        <tr><td><code>TERMS_AND_CONDITIONS</code></td><td class="path">services/src/main/java/org/keycloak/authentication/requiredactions/TermsAndConditions.java</td></tr>
+        <tr><td><code>webauthn-register</code></td><td class="path">services/src/main/java/org/keycloak/authentication/requiredactions/WebAuthnRegisterFactory.java</td></tr>
+        <tr><td><code>webauthn-register-passwordless</code></td><td class="path">services/src/main/java/org/keycloak/authentication/requiredactions/WebAuthnPasswordlessRegisterFactory.java</td></tr>
+        <tr><td><code>update_user_locale</code></td><td class="path">services/src/main/java/org/keycloak/authentication/requiredactions/UpdateUserLocaleAction.java</td></tr>
+        <tr><td><code>delete_account</code></td><td class="path">services/src/main/java/org/keycloak/authentication/requiredactions/DeleteAccount.java</td></tr>
+        <tr><td><code>delete_credential</code></td><td class="path">services/src/main/java/org/keycloak/authentication/requiredactions/DeleteCredentialAction.java</td></tr>
+        <tr><td><code>VERIFY_PROFILE</code></td><td class="path">services/src/main/java/org/keycloak/authentication/requiredactions/VerifyUserProfile.java</td></tr>
+        <tr><td><code>CONFIGURE_RECOVERY_AUTHN_CODES</code></td><td class="path">services/src/main/java/org/keycloak/authentication/requiredactions/RecoveryAuthnCodesAction.java</td></tr>
+        <tr><td><code>UPDATE_EMAIL</code></td><td class="path">services/src/main/java/org/keycloak/authentication/requiredactions/UpdateEmail.java</td></tr>
+        <tr><td><code>idp_link</code></td><td class="path">services/src/main/java/org/keycloak/broker/provider/IdpLinkAction.java</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Identity Provider — core factories</h2>
+    <table>
+      <thead>
+        <tr><th>Provider ID</th><th>Factory</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>oidc</code></td><td class="path">services/src/main/java/org/keycloak/broker/oidc/OIDCIdentityProviderFactory.java</td></tr>
+        <tr><td><code>keycloak-oidc</code></td><td class="path">services/src/main/java/org/keycloak/broker/oidc/KeycloakOIDCIdentityProviderFactory.java</td></tr>
+        <tr><td><code>saml</code></td><td class="path">services/src/main/java/org/keycloak/broker/saml/SAMLIdentityProviderFactory.java</td></tr>
+        <tr><td><code>oauth2</code></td><td class="path">services/src/main/java/org/keycloak/broker/oauth/OAuth2IdentityProviderFactory.java</td></tr>
+        <tr><td><code>spiffe</code></td><td class="path">services/src/main/java/org/keycloak/broker/spiffe/SpiffeIdentityProviderFactory.java</td></tr>
+        <tr><td><code>kubernetes</code></td><td class="path">services/src/main/java/org/keycloak/broker/kubernetes/KubernetesIdentityProviderFactory.java</td></tr>
+        <tr><td><code>jwt-authorization-grant</code></td><td class="path">services/src/main/java/org/keycloak/broker/jwtauthorizationgrant/JWTAuthorizationGrantIdentityProviderFactory.java</td></tr>
+        <tr><td><code>default-trust</code></td><td class="path">services/src/main/java/org/keycloak/broker/trust/DefaultTrustIdentityProviderFactory.java</td></tr>
+        <tr><td><code>oid4vp</code></td><td class="path">services/src/main/java/org/keycloak/broker/oid4vp/OID4VPIdentityProviderFactory.java</td></tr>
+      </tbody>
+    </table>
+    <p class="lede">Social brokers are a sibling SPI (<code>SocialProviderSpi</code>, name <code>social</code>) and are not expanded here.</p>
+
+    <h2>FormAction — registered factories</h2>
+    <table>
+      <thead>
+        <tr><th>Provider ID</th><th>Implementation (also the factory)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>registration-user-creation</code></td><td class="path">services/src/main/java/org/keycloak/authentication/forms/RegistrationUserCreation.java</td></tr>
+        <tr><td><code>registration-password-action</code></td><td class="path">services/src/main/java/org/keycloak/authentication/forms/RegistrationPassword.java</td></tr>
+        <tr><td><code>registration-recaptcha-action</code></td><td class="path">services/src/main/java/org/keycloak/authentication/forms/RegistrationRecaptcha.java</td></tr>
+        <tr><td><code>registration-recaptcha-enterprise</code></td><td class="path">services/src/main/java/org/keycloak/authentication/forms/RegistrationRecaptchaEnterprise.java</td></tr>
+        <tr><td><code>registration-terms-and-conditions</code></td><td class="path">services/src/main/java/org/keycloak/authentication/forms/RegistrationTermsAndConditions.java</td></tr>
+      </tbody>
+    </table>
+    <div class="note">
+      Sibling, not FormAction: <code>FormAuthenticator</code> / <code>registration-page-form</code> in
+      <code>services/src/main/java/org/keycloak/authentication/forms/RegistrationPage.java</code>.
+    </div>
+  </main>
+  <footer>Inventory is representative of built-ins registered in the <code>services</code> module META-INF files.</footer>
+</body>
+</html>
