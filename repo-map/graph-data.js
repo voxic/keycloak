@@ -7,7 +7,8 @@ window.REPO_MAP = {
       "title": "browser (basic-flow)",
       "kind": "flow",
       "path": "server-spi-private/src/main/java/org/keycloak/models/utils/DefaultAuthenticationFlows.java",
-      "notes": "BROWSER_FLOW alias. browserFlow() builds the built-in graph. RealmManager.addFlows() creates it when a realm has no flows."
+      "notes": "BROWSER_FLOW alias. browserFlow() builds the built-in graph. RealmManager.addFlows() creates it when a realm has no flows.",
+      "kickoff": "Read MAP.md id browser-flow and repo-map/auth-flows.html. Do not change DefaultAuthenticationFlows unless a cited deprecation requires it. Never invent files."
     },
     {
       "id": "exec-cookie",
@@ -172,7 +173,8 @@ window.REPO_MAP = {
       "id": "spi-authenticator",
       "title": "Authenticator SPI",
       "kind": "spi",
-      "path": "server-spi-private/src/main/java/org/keycloak/authentication/Authenticator.java"
+      "path": "server-spi-private/src/main/java/org/keycloak/authentication/Authenticator.java",
+      "kickoff": "Authenticator SPI inventory. Do not add a new SPI. Never invent files."
     },
     {
       "id": "spi-authenticator-factory",
@@ -184,37 +186,43 @@ window.REPO_MAP = {
       "id": "spi-required-action",
       "title": "RequiredActionProvider",
       "kind": "spi",
-      "path": "server-spi-private/src/main/java/org/keycloak/authentication/RequiredActionProvider.java"
+      "path": "server-spi-private/src/main/java/org/keycloak/authentication/RequiredActionProvider.java",
+      "kickoff": "Required Action SPI inventory. Never invent files."
     },
     {
       "id": "spi-identity-provider",
       "title": "IdentityProvider",
       "kind": "spi",
-      "path": "server-spi-private/src/main/java/org/keycloak/broker/provider/IdentityProvider.java"
+      "path": "server-spi-private/src/main/java/org/keycloak/broker/provider/IdentityProvider.java",
+      "kickoff": "Identity Provider SPI inventory. Social SocialProviderSpi is out of scope. Never invent files."
     },
     {
       "id": "spi-form-action",
       "title": "FormAction",
       "kind": "spi",
-      "path": "server-spi-private/src/main/java/org/keycloak/authentication/FormAction.java"
+      "path": "server-spi-private/src/main/java/org/keycloak/authentication/FormAction.java",
+      "kickoff": "FormAction SPI. Registration form flow, not browser flow. Never invent files."
     },
     {
       "id": "route-authentication",
       "title": "/:realm/authentication",
       "kind": "route",
-      "path": "js/apps/admin-ui/src/authentication/routes/Authentication.tsx"
+      "path": "js/apps/admin-ui/src/authentication/routes/Authentication.tsx",
+      "kickoff": "admin-ui Authentication console routes only. Never invent files."
     },
     {
       "id": "route-idp",
       "title": "/:realm/identity-providers",
       "kind": "route",
-      "path": "js/apps/admin-ui/src/identity-providers/routes/IdentityProviders.tsx"
+      "path": "js/apps/admin-ui/src/identity-providers/routes/IdentityProviders.tsx",
+      "kickoff": "admin-ui Identity provider console routes only. Never invent files."
     },
     {
       "id": "route-orgs",
       "title": "/:realm/organizations",
       "kind": "route",
-      "path": "js/apps/admin-ui/src/organizations/routes/Organizations.tsx"
+      "path": "js/apps/admin-ui/src/organizations/routes/Organizations.tsx",
+      "kickoff": "admin-ui Organizations console routes only. Never invent files."
     },
     {
       "id": "ts-admin-client",
@@ -227,21 +235,24 @@ window.REPO_MAP = {
       "title": "Identity Brokering API V1/V2",
       "kind": "hotspot",
       "path": "services/src/main/java/org/keycloak/services/resources/IdentityBrokerService.java",
-      "notes": "GET retrieveTokenV1 vs POST retrieveTokenV2 on /realms/{realm}/broker/{alias}/token."
+      "notes": "GET retrieveTokenV1 vs POST retrieveTokenV2 on /realms/{realm}/broker/{alias}/token.",
+      "kickoff": "Read MAP.md hotspot-brokering, repo-map/blast-radius.html article A, and repo-map/graph.json. Stay inside the blast radius those files describe.\n\nGoal: migrate remaining V1 Identity Brokering token retrieval (GET /realms/{realm}/broker/{alias}/token + broker read-token) toward V2 POST (identity-brokering-api:v2, confidential client, external.token.enabled). Do not invent files. If you must touch something outside MAP.md, add it to MAP.md in the same PR with one line why.\n\nDo not compile the whole project. Do not run the full testsuite."
     },
     {
       "id": "hotspot-orgs-getall",
       "title": "Organizations getAll() vs list()",
       "kind": "hotspot",
       "path": "integration/admin-client-core/src/main/java/org/keycloak/admin/client/resource/OrganizationsResource.java",
-      "notes": "Java admin client getAll() deprecated. Replacement list(first, max)."
+      "notes": "Java admin client getAll() deprecated. Replacement list(first, max).",
+      "kickoff": "Read MAP.md hotspot-orgs-getall and repo-map/blast-radius.html article B.\n\nGoal: remaining Java admin-client getAll() callers for Organizations / OrganizationMembers. Replacement is list(first, max). TS admin-ui already paginates. Do not invent files. Do not compile the whole project."
     },
     {
       "id": "hotspot-auth-session-route",
       "title": "AUTH_SESSION_ID route suffix",
       "kind": "hotspot",
       "path": "services/src/main/java/org/keycloak/services/managers/AuthenticationSessionManager.java",
-      "notes": "setAuthSessionCookie() encodes via StickySessionEncoderProvider. Route attach is deprecated, still default true."
+      "notes": "setAuthSessionCookie() encodes via StickySessionEncoderProvider. Route attach is deprecated, still default true.",
+      "kickoff": "Read MAP.md hotspot-auth-session-route, repo-map/blast-radius.html article C, and repo-map/graph.json first. Treat those as the architecture.\n\nGoal: remaining callers and docs that still require the AUTH_SESSION_ID route suffix for sticky sessions. Default is still attach-route=true; disable via spi-sticky-session-encoder--infinispan--should-attach-route=false (or remote). Stay inside the blast radius listed. Every file changed should already appear in MAP.md or be a direct caller of a path in it. If you must touch something outside, add it to MAP.md in the same PR with one line why.\n\nDo not invent files. Do not compile the whole project. Do not run the full testsuite."
     },
     {
       "id": "sticky-encoder",
@@ -267,7 +278,8 @@ window.REPO_MAP = {
       "title": "initiating_idp logout param",
       "kind": "hotspot",
       "path": "services/src/main/java/org/keycloak/protocol/oidc/endpoints/LogoutEndpoint.java",
-      "notes": "Ignored unless allow-initiating-idp-logout-param is enabled. Deprecated."
+      "notes": "Ignored unless allow-initiating-idp-logout-param is enabled. Deprecated.",
+      "kickoff": "Read MAP.md hotspot-initiating-idp and repo-map/blast-radius.html article D first.\n\nGoal: remaining uses of the initiating_idp query parameter on OIDC RP-initiated logout, and the deprecated allow-initiating-idp-logout-param option. Stay inside listed paths plus direct callers. Never invent files. Do not compile the whole project."
     },
     {
       "id": "oidc-login-protocol-factory",

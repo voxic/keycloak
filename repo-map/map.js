@@ -18,6 +18,15 @@
       ? "<dt>Factory</dt><dd class=\"path\">" + escapeHtml(node.factory) + "</dd>"
       : "";
     var notes = node.notes ? "<dt>Notes</dt><dd>" + escapeHtml(node.notes) + "</dd>" : "";
+    var cta = "";
+    if (node.kind === "hotspot" && node.kickoff) {
+      cta =
+        '<div class="cta-wrap hotspot">' +
+        '<textarea class="kickoff" hidden>' + escapeHtml(node.kickoff) + "</textarea>" +
+        '<button class="cta" type="button" data-repo="voxic/keycloak" data-ref="cursor/living-repo-map-34eb">Run in Cloud Agent</button>' +
+        '<p class="cta-status" hidden></p>' +
+        "</div>";
+    }
     el.innerHTML =
       "<h3>" + escapeHtml(node.title) + "</h3>" +
       "<p>" + req + pri + "</p>" +
@@ -25,7 +34,8 @@
       "<dt>Kind</dt><dd>" + escapeHtml(node.kind || "") + "</dd>" +
       "<dt>Cited path</dt><dd class=\"path\">" + escapeHtml(node.path || "") + "</dd>" +
       factory + notes +
-      "</dl>";
+      "</dl>" +
+      cta;
   }
 
   function reqClass(req) {

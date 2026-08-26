@@ -21,8 +21,20 @@
     <h1>Blast radius</h1>
     <p class="lede">Four live deprecations that cross Java server, Java admin client, TypeScript admin client, admin-ui, Infinispan sticky-session encoding, and upgrading docs.</p>
 
-    <article class="hotspot panel">
+    <article class="hotspot panel" id="hotspot-brokering">
       <h2>A. Identity Brokering API V1 (deprecated, still default) vs V2 POST</h2>
+      <div class="cta-wrap">
+        <textarea class="kickoff" hidden>Read MAP.md hotspot-brokering, repo-map/blast-radius.html article A, and repo-map/graph.json. Stay inside the blast radius those files describe.
+
+Goal: migrate remaining V1 Identity Brokering token retrieval (GET /realms/{realm}/broker/{alias}/token + broker read-token) toward V2 POST (identity-brokering-api:v2, confidential client, external.token.enabled). Do not invent files. If you must touch something outside MAP.md, add it to MAP.md in the same PR with one line why.
+
+Do not compile the whole project. Do not run the full testsuite.</textarea>
+        <button class="cta" type="button"
+          data-repo="voxic/keycloak"
+          data-ref="cursor/living-repo-map-34eb">Run in Cloud Agent</button>
+        <p class="cta-status" hidden></p>
+      </div>
+
       <div class="warn">
         V1 remains <strong>enabled by default</strong> in Keycloak 26.7. V2 is <strong>supported but disabled by default</strong>
         and is turned on with <code>--features=identity-brokering-api:v2</code>.
@@ -102,8 +114,18 @@
       </div>
     </article>
 
-    <article class="hotspot panel">
+    <article class="hotspot panel" id="hotspot-orgs-getall">
       <h2>B. Organizations / OrganizationMembers <code>getAll()</code> → <code>list(first, max)</code></h2>
+      <div class="cta-wrap">
+        <textarea class="kickoff" hidden>Read MAP.md hotspot-orgs-getall and repo-map/blast-radius.html article B.
+
+Goal: remaining Java admin-client getAll() callers for Organizations / OrganizationMembers. Replacement is list(first, max). TS admin-ui already paginates. Do not invent files. Do not compile the whole project.</textarea>
+        <button class="cta" type="button"
+          data-repo="voxic/keycloak"
+          data-ref="cursor/living-repo-map-34eb">Run in Cloud Agent</button>
+        <p class="cta-status" hidden></p>
+      </div>
+
       <div class="warn">
         Java admin client <code>getAll()</code> is deprecated (26.1). Replacement is paginated <code>list(first, max)</code>.
         Server list endpoints were already paginated <code>search(first, max)</code>.
@@ -150,8 +172,20 @@
       </div>
     </article>
 
-    <article class="hotspot panel">
+    <article class="hotspot panel" id="hotspot-auth-session-route">
       <h2>C. Route appended to <code>AUTH_SESSION_ID</code> cookie (deprecated, still default)</h2>
+      <div class="cta-wrap">
+        <textarea class="kickoff" hidden>Read MAP.md hotspot-auth-session-route, repo-map/blast-radius.html article C, and repo-map/graph.json first. Treat those as the architecture.
+
+Goal: remaining callers and docs that still require the AUTH_SESSION_ID route suffix for sticky sessions. Default is still attach-route=true; disable via spi-sticky-session-encoder--infinispan--should-attach-route=false (or remote). Stay inside the blast radius listed. Every file changed should already appear in MAP.md or be a direct caller of a path in it. If you must touch something outside, add it to MAP.md in the same PR with one line why.
+
+Do not invent files. Do not compile the whole project. Do not run the full testsuite.</textarea>
+        <button class="cta" type="button"
+          data-repo="voxic/keycloak"
+          data-ref="cursor/living-repo-map-34eb">Run in Cloud Agent</button>
+        <p class="cta-status" hidden></p>
+      </div>
+
       <div class="warn">
         Appending the Infinispan node route to <code>AUTH_SESSION_ID</code> is deprecated in 26.8.
         Still <strong>enabled by default</strong>. Disable with
@@ -190,8 +224,18 @@
       </div>
     </article>
 
-    <article class="hotspot panel">
+    <article class="hotspot panel" id="hotspot-initiating-idp">
       <h2>D. OIDC <code>initiating_idp</code> logout parameter ignored by default</h2>
+      <div class="cta-wrap">
+        <textarea class="kickoff" hidden>Read MAP.md hotspot-initiating-idp and repo-map/blast-radius.html article D first.
+
+Goal: remaining uses of the initiating_idp query parameter on OIDC RP-initiated logout, and the deprecated allow-initiating-idp-logout-param option. Stay inside listed paths plus direct callers. Never invent files. Do not compile the whole project.</textarea>
+        <button class="cta" type="button"
+          data-repo="voxic/keycloak"
+          data-ref="cursor/living-repo-map-34eb">Run in Cloud Agent</button>
+        <p class="cta-status" hidden></p>
+      </div>
+
       <div class="warn">
         The query parameter used to skip upstream IdP logout is ignored unless
         <code>allow-initiating-idp-logout-param</code> is enabled on the OpenID Connect provider.
@@ -222,5 +266,6 @@
     </article>
   </main>
   <footer>Feature flag definitions live in <code>common/.../Profile.java</code>, imported by in-scope server classes.</footer>
+  <script src="cta.js"></script>
 </body>
 </html>
