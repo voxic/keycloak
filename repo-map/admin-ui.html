@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin UI routes</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">Keycloak living map <small>admin-ui routes</small></a>
+    <nav>
+      <a href="index.html">Overview</a>
+      <a href="auth-flows.html">Auth flows</a>
+      <a href="spis.html">SPIs</a>
+      <a href="admin-ui.html" aria-current="page">Admin UI</a>
+      <a href="blast-radius.html">Blast radius</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Admin UI route map</h1>
+    <p class="lede">
+      Routes are aggregated in <code>js/apps/admin-ui/src/routes.tsx</code> from
+      <code>authentication/routes.ts</code>, <code>identity-providers/routes.ts</code>, and
+      <code>organizations/routes.ts</code>. Pages call <code>useAdminClient()</code> which wraps
+      <code>js/libs/keycloak-admin-client</code>.
+    </p>
+
+    <h2>Authentication</h2>
+    <p>Aggregator: <span class="path">js/apps/admin-ui/src/authentication/routes.ts</span></p>
+    <table>
+      <thead>
+        <tr><th>Path</th><th>Route module</th><th>Page</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>/:realm/authentication</code></td>
+          <td class="path">js/apps/admin-ui/src/authentication/routes/Authentication.tsx</td>
+          <td class="path">js/apps/admin-ui/src/authentication/AuthenticationSection.tsx</td>
+        </tr>
+        <tr>
+          <td><code>/:realm/authentication/:tab</code></td>
+          <td class="path">js/apps/admin-ui/src/authentication/routes/Authentication.tsx</td>
+          <td>same · tabs <code>flows</code> | <code>required-actions</code> | <code>policies</code></td>
+        </tr>
+        <tr>
+          <td><code>/:realm/authentication/flows/create</code></td>
+          <td class="path">js/apps/admin-ui/src/authentication/routes/CreateFlow.tsx</td>
+          <td class="path">js/apps/admin-ui/src/authentication/form/CreateFlow.tsx</td>
+        </tr>
+        <tr>
+          <td><code>/:realm/authentication/:id/:usedBy</code></td>
+          <td class="path">js/apps/admin-ui/src/authentication/routes/Flow.tsx</td>
+          <td class="path">js/apps/admin-ui/src/authentication/FlowDetails.tsx</td>
+        </tr>
+        <tr>
+          <td><code>/:realm/authentication/:id/:usedBy/:builtIn</code></td>
+          <td class="path">js/apps/admin-ui/src/authentication/routes/Flow.tsx</td>
+          <td>same</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      Required actions tab: <span class="path">js/apps/admin-ui/src/authentication/RequiredActions.tsx</span>.
+      Bindings are a modal, not a route: <span class="path">js/apps/admin-ui/src/authentication/BindFlowDialog.tsx</span>.
+      Client: <span class="path">js/libs/keycloak-admin-client/src/resources/authenticationManagement.ts</span>
+      (<code>/admin/realms/{realm}/authentication</code>).
+    </p>
+
+    <h2>Identity providers</h2>
+    <p>Aggregator: <span class="path">js/apps/admin-ui/src/identity-providers/routes.ts</span></p>
+    <table>
+      <thead>
+        <tr><th>Path</th><th>Route module</th><th>Page</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>/:realm/identity-providers</code></td>
+          <td class="path">js/apps/admin-ui/src/identity-providers/routes/IdentityProviders.tsx</td>
+          <td class="path">js/apps/admin-ui/src/identity-providers/IdentityProvidersSection.tsx</td>
+        </tr>
+        <tr>
+          <td><code>/:realm/identity-providers/:providerId/add</code></td>
+          <td class="path">js/apps/admin-ui/src/identity-providers/routes/IdentityProviderCreate.tsx</td>
+          <td class="path">js/apps/admin-ui/src/identity-providers/add/AddIdentityProvider.tsx</td>
+        </tr>
+        <tr>
+          <td><code>/:realm/identity-providers/oidc/add</code></td>
+          <td class="path">js/apps/admin-ui/src/identity-providers/routes/IdentityProviderOidc.tsx</td>
+          <td class="path">js/apps/admin-ui/src/identity-providers/add/AddOpenIdConnect.tsx</td>
+        </tr>
+        <tr>
+          <td><code>/:realm/identity-providers/keycloak-oidc/add</code></td>
+          <td class="path">js/apps/admin-ui/src/identity-providers/routes/IdentityProviderKeycloakOidc.tsx</td>
+          <td>same <code>AddOpenIdConnect.tsx</code></td>
+        </tr>
+        <tr>
+          <td><code>/:realm/identity-providers/saml/add</code></td>
+          <td class="path">js/apps/admin-ui/src/identity-providers/routes/IdentityProviderSaml.tsx</td>
+          <td class="path">js/apps/admin-ui/src/identity-providers/add/AddSamlConnect.tsx</td>
+        </tr>
+        <tr>
+          <td><code>/:realm/identity-providers/oauth2/add</code></td>
+          <td class="path">js/apps/admin-ui/src/identity-providers/routes/IdentityProviderOAuth2.tsx</td>
+          <td class="path">js/apps/admin-ui/src/identity-providers/add/AddOAuth2.tsx</td>
+        </tr>
+        <tr>
+          <td><code>/:realm/identity-providers/jwt-authorization-grant/add</code></td>
+          <td class="path">js/apps/admin-ui/src/identity-providers/routes/IdentityProviderJWTAuthorizationGrant.tsx</td>
+          <td class="path">js/apps/admin-ui/src/identity-providers/add/AddJWTAuthorizationGrant.tsx</td>
+        </tr>
+        <tr>
+          <td><code>/:realm/identity-providers/kubernetes/add</code></td>
+          <td class="path">js/apps/admin-ui/src/identity-providers/routes/IdentityProviderKubernetes.tsx</td>
+          <td class="path">js/apps/admin-ui/src/identity-providers/add/AddKubernetesConnect.tsx</td>
+        </tr>
+        <tr>
+          <td><code>/:realm/identity-providers/default-trust/add</code></td>
+          <td class="path">js/apps/admin-ui/src/identity-providers/routes/IdentityProviderDefaultTrust.tsx</td>
+          <td class="path">js/apps/admin-ui/src/identity-providers/add/AddDefaultTrust.tsx</td>
+        </tr>
+        <tr>
+          <td><code>/:realm/identity-providers/oid4vp/add</code></td>
+          <td class="path">js/apps/admin-ui/src/identity-providers/routes/IdentityProviderOid4Vp.tsx</td>
+          <td class="path">js/apps/admin-ui/src/identity-providers/add/AddOid4Vp.tsx</td>
+        </tr>
+        <tr>
+          <td><code>/:realm/identity-providers/spiffe/add</code></td>
+          <td class="path">js/apps/admin-ui/src/identity-providers/routes/IdentityProviderSpiffe.tsx</td>
+          <td class="path">js/apps/admin-ui/src/identity-providers/add/AddSpiffeConnect.tsx</td>
+        </tr>
+        <tr>
+          <td><code>/:realm/identity-providers/:providerId/:alias/:tab</code></td>
+          <td class="path">js/apps/admin-ui/src/identity-providers/routes/IdentityProvider.tsx</td>
+          <td class="path">js/apps/admin-ui/src/identity-providers/add/DetailSettings.tsx</td>
+        </tr>
+        <tr>
+          <td><code>/:realm/identity-providers/:providerId/:alias/mappers/:id</code></td>
+          <td class="path">js/apps/admin-ui/src/identity-providers/routes/EditMapper.tsx</td>
+          <td class="path">js/apps/admin-ui/src/identity-providers/add/AddMapper.tsx</td>
+        </tr>
+        <tr>
+          <td><code>/:realm/identity-providers/:providerId/:alias/:tab/create</code></td>
+          <td class="path">js/apps/admin-ui/src/identity-providers/routes/AddMapper.tsx</td>
+          <td>same <code>AddMapper.tsx</code></td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      Detail tabs: <code>settings</code> | <code>mappers</code> | <code>permissions</code> | <code>events</code>.
+      V1/V2 token switches live in
+      <span class="path">js/apps/admin-ui/src/identity-providers/add/AdvancedSettings.tsx</span>.
+      Client: <span class="path">js/libs/keycloak-admin-client/src/resources/identityProviders.ts</span>
+      (<code>/admin/realms/{realm}/identity-provider</code>).
+    </p>
+
+    <h2>Organizations</h2>
+    <p>Aggregator: <span class="path">js/apps/admin-ui/src/organizations/routes.ts</span></p>
+    <table>
+      <thead>
+        <tr><th>Path</th><th>Route module</th><th>Page</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>/:realm/organizations</code></td>
+          <td class="path">js/apps/admin-ui/src/organizations/routes/Organizations.tsx</td>
+          <td class="path">js/apps/admin-ui/src/organizations/OrganizationsSection.tsx</td>
+        </tr>
+        <tr>
+          <td><code>/:realm/organizations/new</code></td>
+          <td class="path">js/apps/admin-ui/src/organizations/routes/AddOrganization.tsx</td>
+          <td class="path">js/apps/admin-ui/src/organizations/NewOrganization.tsx</td>
+        </tr>
+        <tr>
+          <td><code>/:realm/organizations/:id/:tab/*</code></td>
+          <td class="path">js/apps/admin-ui/src/organizations/routes/EditOrganization.tsx</td>
+          <td class="path">js/apps/admin-ui/src/organizations/DetailOrganization.tsx</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      Detail tabs: <code>settings</code> | <code>attributes</code> | <code>members</code> | <code>groups</code> | <code>identityProviders</code> | <code>events</code>.
+      Members: <span class="path">js/apps/admin-ui/src/organizations/Members.tsx</span>
+      calls <code>adminClient.organizations.listMembers({ orgId, first, max, ... })</code>.
+      List: <code>OrganizationsSection.tsx</code> calls <code>organizations.find({ first, max, search })</code>.
+      Client: <span class="path">js/libs/keycloak-admin-client/src/resources/organizations.ts</span>
+      (<code>/admin/realms/{realm}/organizations</code>). No <code>getAll()</code> method.
+    </p>
+  </main>
+  <footer>Wiring: <code>js/apps/admin-ui/src/routes.tsx</code> and <code>js/libs/keycloak-admin-client/src/client.ts</code>.</footer>
+</body>
+</html>
