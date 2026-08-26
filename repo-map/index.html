@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keycloak living map</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">Keycloak living map <small>auth flows · SPIs · admin-ui · blast radius</small></a>
+    <nav>
+      <a href="index.html" aria-current="page">Overview</a>
+      <a href="auth-flows.html">Auth flows</a>
+      <a href="spis.html">SPIs</a>
+      <a href="admin-ui.html">Admin UI</a>
+      <a href="blast-radius.html">Blast radius</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Living repository map</h1>
+    <p class="lede">
+      Static map of the built-in browser authentication flow, the four authentication-adjacent SPIs,
+      admin-ui routes for Authentication / Identity providers / Organizations, and four deprecation hotspots
+      (brokering API, Organizations <code>getAll()</code>, <code>AUTH_SESSION_ID</code> route cookie, <code>initiating_idp</code>).
+      Every cited path exists in this checkout. Open these HTML files directly; there is no build step.
+    </p>
+    <div class="cards">
+      <a class="card flows" href="auth-flows.html">
+        <h2>Auth flows</h2>
+        <p>Clickable graph of <code>browser</code> from <code>DefaultAuthenticationFlows.browserFlow()</code>.</p>
+      </a>
+      <a class="card spis" href="spis.html">
+        <h2>SPIs</h2>
+        <p>Authenticator, Required Action, Identity Provider, FormAction interfaces, factories, and built-ins.</p>
+      </a>
+      <a class="card admin" href="admin-ui.html">
+        <h2>Admin UI</h2>
+        <p>Route map and <code>keycloak-admin-client</code> resources for the three consoles.</p>
+      </a>
+      <a class="card blast" href="blast-radius.html">
+        <h2>Blast radius</h2>
+        <p>Brokering API V1/V2, Organizations <code>getAll()</code>, <code>AUTH_SESSION_ID</code> route, and <code>initiating_idp</code>.</p>
+      </a>
+    </div>
+    <div class="note">
+      Scope is authentication flows and authenticators; Authentication / Required Action / Identity Provider / FormAction SPIs;
+      <code>js/apps/admin-ui</code> (authentication, identity providers, organizations);
+      <code>js/libs/keycloak-admin-client</code>; Identity Brokering API; Organizations Admin API;
+      <code>docs/documentation/upgrading</code>, <code>docs/documentation/server_development/topics/identity-brokering</code>,
+      and <code>docs/guides/server/reverseproxy.adoc</code> for sticky-session cookies.
+      Machine-readable companion: <code>../MAP.md</code> and <code>graph.json</code>.
+    </div>
+  </main>
+  <footer>Vanilla HTML, CSS, and SVG. Graph data is vendored in <code>graph-data.js</code> so <code>file://</code> works.</footer>
+</body>
+</html>

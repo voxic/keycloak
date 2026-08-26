@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blast radius</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">Keycloak living map <small>deprecation hotspots</small></a>
+    <nav>
+      <a href="index.html">Overview</a>
+      <a href="auth-flows.html">Auth flows</a>
+      <a href="spis.html">SPIs</a>
+      <a href="admin-ui.html">Admin UI</a>
+      <a href="blast-radius.html" aria-current="page">Blast radius</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Blast radius</h1>
+    <p class="lede">Four live deprecations that cross Java server, Java admin client, TypeScript admin client, admin-ui, Infinispan sticky-session encoding, and upgrading docs.</p>
+
+    <article class="hotspot panel" id="hotspot-brokering">
+      <h2>A. Identity Brokering API V1 (deprecated, still default) vs V2 POST</h2>
+      <div class="cta-wrap">
+        <textarea class="kickoff" hidden>Read MAP.md hotspot-brokering, repo-map/blast-radius.html article A, and repo-map/graph.json. Stay inside the blast radius those files describe.
+
+Goal: migrate remaining V1 Identity Brokering token retrieval (GET /realms/{realm}/broker/{alias}/token + broker read-token) toward V2 POST (identity-brokering-api:v2, confidential client, external.token.enabled). Do not invent files. If you must touch something outside MAP.md, add it to MAP.md in the same PR with one line why.
+
+Do not compile the whole project. Do not run the full testsuite.</textarea>
+        <button class="cta" type="button"
+          data-repo="voxic/keycloak"
+          data-ref="cursor/living-repo-map-34eb">Run in Cloud Agent</button>
+        <p class="cta-status" hidden></p>
+      </div>
+
+      <div class="warn">
+        V1 remains <strong>enabled by default</strong> in Keycloak 26.7. V2 is <strong>supported but disabled by default</strong>
+        and is turned on with <code>--features=identity-brokering-api:v2</code>.
+      </div>
+      <table>
+        <thead>
+          <tr><th></th><th>V1 <span class="tag dep">deprecated</span></th><th>V2 <span class="tag ok">replacement</span></th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>HTTP</td>
+            <td><code>GET /realms/{realm}/broker/{alias}/token</code> + Bearer access token</td>
+            <td><code>POST</code> same path, form body <code>client_id</code>, <code>client_secret</code>, <code>token</code></td>
+          </tr>
+          <tr>
+            <td>Auth model</td>
+            <td>User token must include broker client role <code>read-token</code></td>
+            <td>Confidential client; <code>external.token.enabled</code> and allowed IDP aliases</td>
+          </tr>
+          <tr>
+            <td>Storage</td>
+            <td>Database federated identity token (<code>storeToken</code>)</td>
+            <td>Session first (<code>storeTokenInSession</code>), database fallback</td>
+          </tr>
+          <tr>
+            <td>Feature</td>
+            <td><code>IDENTITY_BROKERING_API_V1</code> Type.DEFAULT, deprecated flag</td>
+            <td><code>IDENTITY_BROKERING_API_V2</code> Type.DISABLED_BY_DEFAULT</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="layer-grid">
+        <section class="layer">
+          <h3>Java server</h3>
+          <p class="path">services/src/main/java/org/keycloak/services/resources/RealmsResource.java</p>
+          <p>Mounts <code>@Path("{realm}/broker")</code> → <code>IdentityBrokerService</code>.</p>
+          <p class="path">services/src/main/java/org/keycloak/services/resources/IdentityBrokerService.java</p>
+          <p><code>retrieveTokenV1</code> <code>@GET</code> / <code>retrieveTokenV2</code> <code>@POST</code> on <code>{provider_alias}/token</code>.</p>
+          <p>V1: <code>canReadBrokerToken()</code> checks <code>Constants.BROKER_SERVICE_CLIENT_ID</code> (<code>broker</code>) + <code>READ_TOKEN_ROLE</code> (<code>read-token</code>).</p>
+          <p>V2: rejects public clients; requires <code>OIDCAdvancedConfigWrapper.getExternalTokenEnabled()</code> and alias in <code>getExternalAllowedIdentityProviders()</code>.</p>
+          <p class="path">server-spi-private/src/main/java/org/keycloak/models/Constants.java</p>
+          <p class="path">server-spi-private/src/main/java/org/keycloak/protocol/oidc/OIDCConfigAttributes.java</p>
+          <p><code>external.token.enabled</code>, <code>external.token.idp</code>.</p>
+          <p class="path">server-spi/src/main/java/org/keycloak/models/IdentityProviderModel.java</p>
+          <p><code>storeTokenInSession</code> gated on V2.</p>
+          <p class="path">common/src/main/java/org/keycloak/common/Profile.java</p>
+          <p>Feature flags (imported by the server resources).</p>
+        </section>
+        <section class="layer">
+          <h3>Java admin client</h3>
+          <p>No retrieve-token method. <span class="path">integration/admin-client-core/src/main/java/org/keycloak/admin/client/resource/IdentityProviderResource.java</span> is Admin REST CRUD only. Token retrieval is a runtime realm endpoint, not Admin API.</p>
+        </section>
+        <section class="layer">
+          <h3>TS admin client</h3>
+          <p class="path">js/libs/keycloak-admin-client/src/resources/identityProviders.ts</p>
+          <p>Admin REST only. No broker token GET/POST helper.</p>
+        </section>
+        <section class="layer">
+          <h3>admin-ui</h3>
+          <p class="path">js/apps/admin-ui/src/utils/useIsFeatureEnabled.ts</p>
+          <p><code>IdentityBrokeringAPIV1</code> / <code>IdentityBrokeringAPIV2</code>.</p>
+          <p class="path">js/apps/admin-ui/src/identity-providers/add/AdvancedSettings.tsx</p>
+          <p>V2: <code>config.storeTokenInSession</code>. V1: checks broker client for <code>read-token</code>; <code>addReadTokenRoleOnCreate</code>. Always shows <code>storeToken</code>.</p>
+          <p class="path">js/apps/admin-ui/src/clients/add/CapabilityConfig.tsx</p>
+          <p>When V2 + confidential client: <code>attributes.external.token.enabled</code> and <code>attributes.external.token.idp</code>.</p>
+          <p>The UI configures flags. It does not call the broker token endpoint.</p>
+        </section>
+        <section class="layer">
+          <h3>Upgrading / brokering docs</h3>
+          <p class="path">docs/documentation/upgrading/topics/changes/changes-26_7_0.adoc</p>
+          <p><code>=== Identity Brokering API V1 is deprecated</code> — remains enabled by default for backward compatibility.</p>
+          <p class="path">docs/documentation/server_development/topics/identity-brokering.adoc</p>
+          <p class="path">docs/documentation/server_development/topics/identity-brokering/tokens.adoc</p>
+          <p>V1 GET + <code>read-token</code>. V2 POST + client flags. Enable V2 with <code>--features=identity-brokering-api:v2</code>.</p>
+        </section>
+      </div>
+    </article>
+
+    <article class="hotspot panel" id="hotspot-orgs-getall">
+      <h2>B. Organizations / OrganizationMembers <code>getAll()</code> → <code>list(first, max)</code></h2>
+      <div class="cta-wrap">
+        <textarea class="kickoff" hidden>Read MAP.md hotspot-orgs-getall and repo-map/blast-radius.html article B.
+
+Goal: remaining Java admin-client getAll() callers for Organizations / OrganizationMembers. Replacement is list(first, max). TS admin-ui already paginates. Do not invent files. Do not compile the whole project.</textarea>
+        <button class="cta" type="button"
+          data-repo="voxic/keycloak"
+          data-ref="cursor/living-repo-map-34eb">Run in Cloud Agent</button>
+        <p class="cta-status" hidden></p>
+      </div>
+
+      <div class="warn">
+        Java admin client <code>getAll()</code> is deprecated (26.1). Replacement is paginated <code>list(first, max)</code>.
+        Server list endpoints were already paginated <code>search(first, max)</code>.
+      </div>
+      <div class="layer-grid">
+        <section class="layer">
+          <h3>Java server</h3>
+          <p class="path">services/src/main/java/org/keycloak/organization/admin/resource/OrganizationsResource.java</p>
+          <p><code>search(..., @QueryParam("first") first, @QueryParam("max") max, ...)</code> — no <code>getAll()</code>.</p>
+          <p class="path">services/src/main/java/org/keycloak/organization/admin/resource/OrganizationMemberResource.java</p>
+          <p>Member listing is also <code>first</code>/<code>max</code> paginated.</p>
+          <p class="path">services/src/main/java/org/keycloak/organization/admin/resource/OrganizationResource.java</p>
+          <p><code>@Path("members")</code> → member resource.</p>
+        </section>
+        <section class="layer">
+          <h3>Java admin client</h3>
+          <p class="path">integration/admin-client-core/src/main/java/org/keycloak/admin/client/resource/OrganizationsResource.java</p>
+          <p><span class="tag dep">@Deprecated</span> <code>List&lt;OrganizationRepresentation&gt; getAll()</code></p>
+          <p><span class="tag ok">use</span> <code>list(@QueryParam("first") Integer, @QueryParam("max") Integer)</code></p>
+          <p class="path">integration/admin-client-core/src/main/java/org/keycloak/admin/client/resource/OrganizationMembersResource.java</p>
+          <p><span class="tag dep">@Deprecated</span> <code>getAll()</code> → <code>list(first, max)</code> and <code>list(first, max, briefRepresentation)</code> since 26.7.</p>
+        </section>
+        <section class="layer">
+          <h3>TS admin client</h3>
+          <p class="path">js/libs/keycloak-admin-client/src/resources/organizations.ts</p>
+          <p>Never had <code>getAll()</code>. <code>find({ first, max, search })</code> and <code>listMembers({ orgId, first, max, ... })</code> both take <code>PaginatedQuery</code>.</p>
+        </section>
+        <section class="layer">
+          <h3>admin-ui</h3>
+          <p class="path">js/apps/admin-ui/src/organizations/OrganizationsSection.tsx</p>
+          <p><code>adminClient.organizations.find({ first, max, search })</code></p>
+          <p class="path">js/apps/admin-ui/src/organizations/Members.tsx</p>
+          <p><code>adminClient.organizations.listMembers({ orgId, first, max, ... })</code></p>
+          <p>Already on the paginated replacement. No <code>getAll()</code> callers in admin-ui.</p>
+        </section>
+        <section class="layer">
+          <h3>Upgrading doc</h3>
+          <p class="path">docs/documentation/upgrading/topics/changes/changes-26_1_0.adoc</p>
+          <p><code>=== Deprecating getAll() methods in Organizations and OrganizationMembers APIs</code></p>
+          <p>Use corresponding <code>list(first, max)</code> methods. Removal planned for the next major.</p>
+          <p class="path">docs/documentation/upgrading/topics/changes/changes-26_7_0.adoc</p>
+          <p>Related: member query now returns brief user representation by default; pass <code>briefRepresentation=false</code> for full.</p>
+        </section>
+      </div>
+    </article>
+
+    <article class="hotspot panel" id="hotspot-auth-session-route">
+      <h2>C. Route appended to <code>AUTH_SESSION_ID</code> cookie (deprecated, still default)</h2>
+      <div class="cta-wrap">
+        <textarea class="kickoff" hidden>Read MAP.md hotspot-auth-session-route, repo-map/blast-radius.html article C, and repo-map/graph.json first. Treat those as the architecture.
+
+Goal: remaining callers and docs that still require the AUTH_SESSION_ID route suffix for sticky sessions. Default is still attach-route=true; disable via spi-sticky-session-encoder--infinispan--should-attach-route=false (or remote). Stay inside the blast radius listed. Every file changed should already appear in MAP.md or be a direct caller of a path in it. If you must touch something outside, add it to MAP.md in the same PR with one line why.
+
+Do not invent files. Do not compile the whole project. Do not run the full testsuite.</textarea>
+        <button class="cta" type="button"
+          data-repo="voxic/keycloak"
+          data-ref="cursor/living-repo-map-34eb">Run in Cloud Agent</button>
+        <p class="cta-status" hidden></p>
+      </div>
+
+      <div class="warn">
+        Appending the Infinispan node route to <code>AUTH_SESSION_ID</code> is deprecated in 26.8.
+        Still <strong>enabled by default</strong>. Disable with
+        <code>spi-sticky-session-encoder--infinispan--should-attach-route=false</code>
+        (or <code>--remote--</code> for remote Infinispan). Startup logs a deprecation warning while it stays true.
+      </div>
+      <div class="layer-grid">
+        <section class="layer">
+          <h3>Cookie write path</h3>
+          <p class="path">server-spi-private/src/main/java/org/keycloak/cookie/CookieType.java</p>
+          <p><code>AUTH_SESSION_ID</code> cookie name, federation scope, session max age.</p>
+          <p class="path">services/src/main/java/org/keycloak/services/managers/AuthenticationSessionManager.java</p>
+          <p><code>setAuthSessionCookie()</code> signs the id, then <code>StickySessionEncoderProvider.encodeSessionId()</code>, then sets the cookie.</p>
+        </section>
+        <section class="layer">
+          <h3>Sticky session SPI</h3>
+          <p class="path">server-spi-private/src/main/java/org/keycloak/sessions/StickySessionEncoderProvider.java</p>
+          <p>Encodes the value used as the sticky session cookie.</p>
+          <p class="path">server-spi-private/src/main/java/org/keycloak/sessions/StickySessionEncoderProviderFactory.java</p>
+          <p class="path">server-spi-private/src/main/java/org/keycloak/sessions/StickySessionEncoderSpi.java</p>
+        </section>
+        <section class="layer">
+          <h3>Infinispan implementations</h3>
+          <p class="path">model/infinispan/src/main/java/org/keycloak/models/sessions/infinispan/InfinispanStickySessionEncoderProviderFactory.java</p>
+          <p><code>shouldAttachRoute</code> defaults true. Warns: set <code>spi-sticky-session-encoder--infinispan--should-attach-route</code> to <code>false</code>.</p>
+          <p class="path">model/infinispan/src/main/java/org/keycloak/models/sessions/infinispan/remote/RemoteStickySessionEncoderProviderFactory.java</p>
+          <p>Same option under <code>spi-sticky-session-encoder--remote--should-attach-route</code>.</p>
+        </section>
+        <section class="layer">
+          <h3>Docs</h3>
+          <p class="path">docs/documentation/upgrading/topics/changes/changes-26_8_0.adoc</p>
+          <p><code>=== Route in AUTH_SESSION_ID cookie for sticky sessions</code></p>
+          <p class="path">docs/guides/server/reverseproxy.adoc</p>
+          <p>Explains the historic <code>123.node2</code> route suffix for load-balancer affinity.</p>
+        </section>
+      </div>
+    </article>
+
+    <article class="hotspot panel" id="hotspot-initiating-idp">
+      <h2>D. OIDC <code>initiating_idp</code> logout parameter ignored by default</h2>
+      <div class="cta-wrap">
+        <textarea class="kickoff" hidden>Read MAP.md hotspot-initiating-idp and repo-map/blast-radius.html article D first.
+
+Goal: remaining uses of the initiating_idp query parameter on OIDC RP-initiated logout, and the deprecated allow-initiating-idp-logout-param option. Stay inside listed paths plus direct callers. Never invent files. Do not compile the whole project.</textarea>
+        <button class="cta" type="button"
+          data-repo="voxic/keycloak"
+          data-ref="cursor/living-repo-map-34eb">Run in Cloud Agent</button>
+        <p class="cta-status" hidden></p>
+      </div>
+
+      <div class="warn">
+        The query parameter used to skip upstream IdP logout is ignored unless
+        <code>allow-initiating-idp-logout-param</code> is enabled on the OpenID Connect provider.
+        That option is deprecated and will be removed.
+      </div>
+      <div class="layer-grid">
+        <section class="layer">
+          <h3>Logout endpoint</h3>
+          <p class="path">services/src/main/java/org/keycloak/protocol/oidc/endpoints/LogoutEndpoint.java</p>
+          <p>GET RP-initiated logout. If <code>initiating_idp</code> is present and the option is off, logs a warning and still logs out upstream.</p>
+        </section>
+        <section class="layer">
+          <h3>OIDC factory / option</h3>
+          <p class="path">services/src/main/java/org/keycloak/protocol/oidc/OIDCLoginProtocolFactory.java</p>
+          <p><code>CONFIG_ALLOW_INITIATING_IDP_LOGOUT_PARAM = "allow-initiating-idp-logout-param"</code>. Help text says rely on OIDC back-channel or front-channel logout.</p>
+        </section>
+        <section class="layer">
+          <h3>Auth manager constant</h3>
+          <p class="path">services/src/main/java/org/keycloak/services/managers/AuthenticationManager.java</p>
+          <p><code>INITIATING_IDP_PARAM = "initiating_idp"</code> and the auth note used when the option is still on.</p>
+        </section>
+        <section class="layer">
+          <h3>Docs</h3>
+          <p class="path">docs/documentation/upgrading/topics/changes/changes-26_8_0.adoc</p>
+          <p><code>=== initiating_idp logout parameter ignored by default</code></p>
+        </section>
+      </div>
+    </article>
+  </main>
+  <footer>Feature flag definitions live in <code>common/.../Profile.java</code>, imported by in-scope server classes.</footer>
+  <script src="cta.js"></script>
+</body>
+</html>
