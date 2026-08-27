@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UI routes · Keycloak map</title><link rel="stylesheet" href="styles.css"></head>
+<body><header><div class="shell"><div class="eyebrow">Zone · UI routes</div><h1>Two routing topologies</h1><p>Admin composes feature registries with access metadata. Account exports one lazy route list.</p><nav><a href="index.html">Hub</a><a href="flows.html">Flows</a><a href="inventory.html">Inventory</a><a aria-current="page" href="routes.html">UI routes</a><a href="workspace.html">Workspace</a><a href="blast-radius.html">Blast radius</a></nav></div></header>
+<main class="shell">
+<h2>Admin route registry</h2><p><a href="../js/apps/admin-ui/src/routes.tsx"><code>routes</code></a> concatenates feature arrays. Every <code>AppRouteObject</code> has a path and an access handle.</p>
+<div class="grid">
+<a class="card" href="../js/apps/admin-ui/src/authentication/routes.ts"><h3>Authentication</h3><p>List, tab, flow creation, and built-in/custom flow views.</p></a>
+<a class="card" href="../js/apps/admin-ui/src/clients/routes.ts"><h3>Clients</h3><p>Clients, scopes, roles, mappers, registration, SSF, and authorization resources.</p></a>
+<a class="card" href="../js/apps/admin-ui/src/realm-settings/routes.ts"><h3>Realm settings</h3><p>Keys, policies, profiles, user profile attributes, and <code>ThemeTabRoute</code>.</p></a>
+<a class="card" href="../js/apps/admin-ui/src/user/routes.ts"><h3>Users</h3><p>Add, list, tabbed list, and detail routes.</p></a>
+<a class="card" href="../js/apps/admin-ui/src/page/routes.tsx"><h3>Declarative pages</h3><p><code>/:realm?/page-section/:providerId</code> list and detail routes.</p></a>
+<a class="card" href="../js/apps/admin-ui/src/realm/RealmRoutes.tsx"><h3>Realm route</h3><p><code>/:realm/realms</code> with <code>anyone</code> access.</p></a>
+</div>
+<h2>Account route registry</h2>
+<table><thead><tr><th>Export</th><th>Path</th><th>Area</th></tr></thead><tbody>
+<tr><td>PersonalInfoRoute</td><td><code>(index)</code></td><td>Personal info</td></tr>
+<tr><td>DeviceActivityRoute</td><td><code>account-security/device-activity</code></td><td>Sessions/devices</td></tr>
+<tr><td>LinkedAccountsRoute</td><td><code>account-security/linked-accounts</code></td><td>Federated identity</td></tr>
+<tr><td>SigningInRoute</td><td><code>account-security/signing-in</code></td><td>Credentials</td></tr>
+<tr><td>VerifiableCredentialsRoute</td><td><code>verifiable-credentials</code></td><td>Credentials</td></tr>
+<tr><td>ApplicationsRoute</td><td><code>applications</code></td><td>Granted clients</td></tr>
+<tr><td>GroupsRoute</td><td><code>groups</code></td><td>Memberships</td></tr>
+<tr><td>OrganizationsRoute</td><td><code>organizations</code></td><td>Organizations</td></tr>
+<tr><td>ResourcesRoute</td><td><code>resources</code></td><td>Shared resources</td></tr>
+<tr><td>ContentRoute</td><td><code>content/:componentId</code></td><td>Extensible content</td></tr>
+</tbody></table><p>Source: <a href="../js/apps/account-ui/src/routes.tsx"><code>js/apps/account-ui/src/routes.tsx</code></a>.</p>
+</main><footer><div class="shell">Route strings are transcribed from current source, not inferred from UI labels.</div></footer></body></html>

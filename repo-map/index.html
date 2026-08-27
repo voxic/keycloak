@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Keycloak frontend map</title><link rel="stylesheet" href="styles.css"></head>
+<body><header><div class="shell"><div class="eyebrow">Living repo map · frontend slice</div><h1>Keycloak’s browser-facing seam</h1><p>Routes, shared UI, admin API resources, theme templates, and the workspace machinery that joins them.</p><nav><a aria-current="page" href="index.html">Hub</a><a href="flows.html">Flows</a><a href="inventory.html">Inventory</a><a href="routes.html">UI routes</a><a href="workspace.html">Workspace</a><a href="blast-radius.html">Blast radius</a></nav></div></header>
+<main class="shell">
+  <section class="grid">
+    <a class="card" href="flows.html"><div class="stat">03</div><h2>Runtime surfaces</h2><p>Admin console, account console, and server-rendered login themes have distinct delivery paths.</p></a>
+    <a class="card" href="inventory.html"><div class="stat">07</div><h2>Package roles</h2><p>Apps, shared libraries, helper CLIs, server launcher, and vendored theme assets.</p></a>
+    <a class="card" href="routes.html"><div class="stat">02</div><h2>Route systems</h2><p>Admin route modules carry access handles; account routes form one compact lazy-loaded list.</p></a>
+    <a class="card" href="blast-radius.html"><div class="stat">07</div><h2>Kickoff rows</h2><p>Concrete work boundaries anchored to existing files, routes, and symbols.</p></a>
+  </section>
+  <h2>Slice boundary</h2>
+  <div class="card"><p><strong>In:</strong> named JS apps and libraries, JS workspace configuration, <code>js/themes-vendor</code>, and <code>themes/</code>.</p><p class="warn"><strong>Out:</strong> Java backends, operators, adapters, distribution, integration, broad test trees, and unrelated docs. One PR-template path surfaced during template discovery; it was recorded and not traversed.</p></div>
+  <h2>How to use this map</h2>
+  <div class="flow"><div class="card"><h3>1 · Orient</h3><p>Choose a zone and follow links to source.</p></div><div class="card"><h3>2 · Bound</h3><p>Pick one blast-radius row.</p></div><div class="card"><h3>3 · Kick off</h3><p>Paste its matching prompt from <code>MAP.md</code>.</p></div></div>
+</main><footer><div class="shell">Static and dependency-free. Open this file directly with <code>file://</code>.</div></footer></body></html>
