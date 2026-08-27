@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Frontend flows · Keycloak map</title><link rel="stylesheet" href="styles.css"></head>
+<body><header><div class="shell"><div class="eyebrow">Zone · flows</div><h1>Three delivery paths</h1><p>The consoles converge on shared packages; login remains a Freemarker theme flow.</p><nav><a href="index.html">Hub</a><a aria-current="page" href="flows.html">Flows</a><a href="inventory.html">Inventory</a><a href="routes.html">UI routes</a><a href="workspace.html">Workspace</a><a href="blast-radius.html">Blast radius</a></nav></div></header>
+<main class="shell">
+<h2>Admin console</h2><div class="flow">
+<a class="card" href="../js/apps/admin-ui/src/main.tsx"><h3>Hash-router entry</h3><span class="path">admin-ui/src/main.tsx</span><p><code>createHashRouter</code> mounts the route registry.</p></a>
+<a class="card" href="../js/apps/admin-ui/src/routes.tsx"><h3>Access-aware registry</h3><span class="path">admin-ui/src/routes.tsx</span><p>Feature route arrays plus a wildcard route.</p></a>
+<a class="card" href="../js/libs/keycloak-admin-client/src/client.ts"><h3>Admin API client</h3><span class="path">keycloak-admin-client/src/client.ts</span><p><code>KeycloakAdminClient</code> exposes resource objects.</p></a></div>
+<h2>Account console</h2><div class="flow">
+<a class="card" href="../js/apps/account-ui/src/main.tsx"><h3>Provider entry</h3><span class="path">account-ui/src/main.tsx</span><p>Environment enters through <code>KeycloakProvider</code>.</p></a>
+<a class="card" href="../js/apps/account-ui/src/root/Root.tsx"><h3>Console shell</h3><span class="path">account-ui/src/root/Root.tsx</span><p>Root owns account navigation and route rendering.</p></a>
+<a class="card" href="../js/apps/account-ui/src/routes.tsx"><h3>Lazy route list</h3><span class="path">account-ui/src/routes.tsx</span><p>Personal info, security, applications, groups, organizations, resources, and content.</p></a></div>
+<h2>Login theme</h2><div class="flow">
+<a class="card" href="../themes/src/main/resources/theme/keycloak.v2/login/theme.properties"><h3>Theme inheritance</h3><span class="path">keycloak.v2/login/theme.properties</span><p>Extends base and selects shared PatternFly assets.</p></a>
+<a class="card" href="../themes/src/main/resources/theme/base/login/template.ftl"><h3>Layout macro</h3><span class="path">base/login/template.ftl</span><p><code>registrationLayout</code> supplies document structure and slots.</p></a>
+<a class="card" href="../themes/src/main/resources/theme/base/login/login.ftl"><h3>Login screen</h3><span class="path">base/login/login.ftl</span><p>Credentials, passkeys, recovery, registration, and identity providers.</p></a></div>
+</main><footer><div class="shell">Arrows show the primary direction of composition, not every runtime call.</div></footer></body></html>
