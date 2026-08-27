@@ -51,10 +51,11 @@ out_of_scope:
   - tests
   - testsuite
   - docs
-  - living-repo-map
 ---
 
 # Living repo map: frontend slice
+
+A nested living-repo-map clone was not present in this checkout. If introduced, it remains outside this slice.
 
 ## flows
 
